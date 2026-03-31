@@ -20,7 +20,7 @@ func ConnectDB() *sql.DB {
 		log.Fatal("DB not reachable:", err)
 	}
 
-	log.Println("Connected to PostgreSQL ✅")
+	log.Println("Connected to PostgreSQL ")
 	return db
 }
 
@@ -40,5 +40,5 @@ func CreateTables(db *sql.DB) {
 		log.Fatalf("Failed to create users table: %v", err)
 	}
 
-	log.Println("Users table is ready ✅")
+	log.Println("Users table is ready ")
 }

@@ -16,10 +16,11 @@ func main() {
 	database.CreateTables(db)
 
 	otpService := otp.NewService()
-	otpHandler := otp.NewHandler(otpService)
 
 	userRepo := user.NewRepository(db)
-	userService := user.NewService(userRepo, otpService)
+	userService := user.NewService(userRepo)
+
+	otpHandler := otp.NewHandler(otpService, userService)
 	userHandler := user.NewHandler(userService)
 
 	mux := http.NewServeMux()

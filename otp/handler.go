@@ -3,39 +3,75 @@ package otp
 import (
 	"encoding/json"
 	"net/http"
+
+	"ecommerce-go/user"
 )
 
 type Handler struct {
-	Service *Service
+	Service     *Service
+	UserService *user.Service
 }
 
-func NewHandler(service *Service) *Handler {
-	return &Handler{Service: service}
+func NewHandler(service *Service, userService *user.Service) *Handler {
+	return &Handler{
+		Service:     service,
+		UserService: userService,
+	}
 }
 
+// here send the otp with the user all data
 func (h *Handler) SendOTP(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Email string `json:"email"`
+	var userData map[string]interface{}
+
+	err := json.NewDecoder(r.Body).Decode(&userData)
+	if err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
+		return
 	}
 
-	json.NewDecoder(r.Body).Decode(&req)
+	err = h.Service.SendOTP(userData)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-	h.Service.SendOTP(req.Email)
 	w.Write([]byte("OTP sent"))
 }
 
+//  Verify OTP and auto save user
 func (h *Handler) VerifyOTP(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Email string `json:"email"`
 		OTP   string `json:"otp"`
 	}
 
-	json.NewDecoder(r.Body).Decode(&req)
-
-	if !h.Service.VerifyOTP(req.Email, req.OTP) {
-		http.Error(w, "Invalid OTP", http.StatusUnauthorized)
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
 		return
 	}
 
-	w.Write([]byte("OTP verified"))
+	userData, err := h.Service.VerifyOTP(req.Email, req.OTP)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusUnauthorized)
+		return
+	}
+
+	// convert map → struct
+	user := &user.User{
+		Name:     userData["name"].(string),
+		Email:    userData["email"].(string),
+		Phone:    userData["phone"].(string),
+		Password: userData["password"].(string),
+		
+	}
+
+	//  Save user in DB
+	err = h.UserService.RegisterUser(user)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Write([]byte("User registered successfully"))
 }
