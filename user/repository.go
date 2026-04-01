@@ -28,7 +28,7 @@ func (r *Repository) GetUserByEmail(email string) (*User, error) {
 	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.Phone, &user.Password)
 
 	if err == sql.ErrNoRows {
-		return nil, nil // 👈 IMPORTANT (user not found)
+		return nil, nil 
 	}
 
 	if err != nil {

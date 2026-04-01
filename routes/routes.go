@@ -1,17 +1,21 @@
- package routes
+package routes
 
-// import (
-// 	"ecommerce-go/user"
-// 	"net/http"
-// 	// "ecommerce-backend/internal/user"
-// )
+import (
+	"net/http"
 
-// func RegisterUserRoutes(mux *http.ServeMux, handler *user.Handler) {
-// 	mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
-// 		if r.Method == "POST" {
-// 			handler.RegisterUser(w, r)
-// 		} else {
-// 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-// 		}
-// 	})
-// }
+	"ecommerce-go/admin"
+	"ecommerce-go/otp"
+	"ecommerce-go/user"
+)
+
+func RegisterAllRoutes(
+	mux *http.ServeMux,
+	userHandler *user.Handler,
+	otpHandler *otp.Handler,
+	adminHandler *admin.Handler,
+) {
+
+	user.RegisterUserRoutes(mux, userHandler)
+	otp.RegisterOtpRoutes(mux, otpHandler)
+	admin.RegisterAdminRoutes(mux, adminHandler)
+}

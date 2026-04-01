@@ -19,7 +19,7 @@ func NewHandler(service *Service, userService *user.Service) *Handler {
 	}
 }
 
-// here send the otp with the user all data
+// Send OTP
 func (h *Handler) SendOTP(w http.ResponseWriter, r *http.Request) {
 	var userData map[string]interface{}
 
@@ -38,7 +38,7 @@ func (h *Handler) SendOTP(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("OTP sent"))
 }
 
-//  Verify OTP and auto save user
+// Verify OTP and register user
 func (h *Handler) VerifyOTP(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Email string `json:"email"`
@@ -57,16 +57,19 @@ func (h *Handler) VerifyOTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// convert map → struct
+	// safe extraction
+	name, _ := userData["name"].(string)
+	email, _ := userData["email"].(string)
+	phone, _ := userData["phone"].(string)
+	password, _ := userData["password"].(string)
+
 	user := &user.User{
-		Name:     userData["name"].(string),
-		Email:    userData["email"].(string),
-		Phone:    userData["phone"].(string),
-		Password: userData["password"].(string),
-		
+		Name:     name,
+		Email:    email,
+		Phone:    phone,
+		Password: password,
 	}
 
-	//  Save user in DB
 	err = h.UserService.RegisterUser(user)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
