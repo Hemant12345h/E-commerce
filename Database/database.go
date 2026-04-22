@@ -60,14 +60,15 @@ func CreateTables(db *sql.DB) {
 
 	// products table
 
-	productTable := `
-CREATE TABLE IF NOT EXISTS products (
-	id SERIAL PRIMARY KEY,
-	name TEXT NOT NULL,
-	price FLOAT NOT NULL,
-	description TEXT,
-	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);`
+	productTable := `CREATE TABLE IF NOT EXISTS products (
+	    id SERIAL PRIMARY KEY,
+    name TEXT,
+    description TEXT,
+    price INT,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+	`
 
 	_, err = db.Exec(productTable)
 	if err != nil {
@@ -75,4 +76,53 @@ CREATE TABLE IF NOT EXISTS products (
 	}
 
 	log.Println("Products table is ready")
+
+	// Addres table
+
+	// Address table
+	addressTable := `
+CREATE TABLE IF NOT EXISTS addresses (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT,
+    phone TEXT,
+    city TEXT,
+    state TEXT,
+    pincode TEXT,
+    address1 TEXT,
+    address2 TEXT,
+    is_default BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);`
+
+	_, err = db.Exec(addressTable)
+	if err != nil {
+		log.Fatalf("Failed to create addresses table: %v", err)
+	}
+
+	log.Println("Addresses table is ready")
+
+	//cart table
+
+	cartTable := `
+CREATE TABLE IF NOT EXISTS cart (
+	id SERIAL PRIMARY KEY,
+	user_id INT NOT NULL,
+	product_id INT NOT NULL,
+	quantity INT NOT NULL DEFAULT 1,
+	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+	FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+`
+
+_, err = db.Exec(cartTable)
+if err != nil {
+	log.Fatalf("Failed to create cart table: %v", err)
+}
+
+log.Println("Cart table is ready")
 }

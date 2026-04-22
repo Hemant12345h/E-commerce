@@ -3,6 +3,8 @@ package admin
 import (
 	"encoding/json"
 	"net/http"
+
+	"ecommerce-go/utils"
 )
 
 type Handler struct {
@@ -13,7 +15,7 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{Service: service}
 }
 
-// Register Admin
+//  Register Admin
 func (h *Handler) RegisterAdmin(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
@@ -38,7 +40,7 @@ func (h *Handler) RegisterAdmin(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Admin registered successfully"))
 }
 
-// Login Admin
+// 🔐 LOGIN ADMIN (WITH TOKEN)
 func (h *Handler) LoginAdmin(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
@@ -59,9 +61,19 @@ func (h *Handler) LoginAdmin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusUnauthorized)
 		return
 	}
-        w.Header().Set("Content-Type", "application/json")
+
+	// GENERATE TOKEN
+	token, err := utils.GenerateToken(admin.Email)
+	if err != nil {
+		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
+		return
+	}
+
+	//  RETURN TOKEN
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"message": "Admin login successful",
+		"token":   token,
 		"admin":   admin,
 	})
 }

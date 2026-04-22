@@ -1,6 +1,7 @@
 package user
 
 import (
+	"ecommerce-go/utils"
 	"encoding/json"
 	"net/http"
 )
@@ -35,15 +36,22 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// ✅ Generate Token
+	token, err := utils.GenerateToken(user.Email)
+	if err != nil {
+		http.Error(w, "Could not generate token", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"message": "Login successful",
+		"token":   token,
 		"user":    user,
 	})
 }
 
-//  
 func (h *Handler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
